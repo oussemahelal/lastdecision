@@ -59,25 +59,30 @@ Third-party SDKs: **none**.
 - **Models / animations / audio / textures:** none (apart from the TextMesh Pro essentials and examples).
 - **Materials:** 18 created at generation time and embedded in the scene.
 - **Layers / tags:** default only.
-- **Assembly definitions:** none (all code compiles into Assembly-CSharp).
+- **Assembly definitions:** `LastDecision.Runtime`, `LastDecision.Editor`, `LastDecision.Tests.EditMode` (from P1).
 - **Version control:** git (from P0). Git LFS is not set up yet because git-lfs is not installed on the dev machine.
 
 ## 6. Existing code
+_Updated after P1. Scenes: `Boot.unity` (build index 0, holds `GameRoot`) → `Main.unity` (index 1)._
+
 | File | Responsibility | State |
 |---|---|---|
-| `Scripts/Core/GameManager.cs` | Singleton; holds `PlayerState` and the current event id; applies decision effects; saves; refreshes the world | Works; tightly coupled, logs heavily, uses obsolete `FindObjectsByType` overload |
-| `Scripts/Core/GameDatabase.cs` | Singleton; 4 decision events hardcoded in C# | Works; content should move to data assets |
-| `Scripts/Core/GameTypes.cs` | `PlayerState`, `DecisionOption`, `DecisionEvent`, `SaveData` | Reusable |
-| `Scripts/Core/SaveSystem.cs` | JSON save to `persistentDataPath/lastdecision_save.json` | Works; silent catch, not atomic, no version |
+| `Scripts/Core/GameRoot.cs` | Composition root in Boot; creates services; saves after decisions and on app pause; the only static instance | P1 |
+| `Scripts/Core/GameStateMachine.cs` | `Boot → Loading → Playing ⇄ Interacting` with a transition table | P1 |
+| `Scripts/Core/SceneLoader.cs` | Async Single-mode scene loads through the Loading state | P1 |
+| `Scripts/Core/SaveService.cs`, `SaveData.cs` | Versioned (v1) atomic JSON save; migrates prototype saves; corrupt files moved to `.bak` | P1 |
+| `Scripts/Narrative/StoryService.cs` | Stats, current event, day advance; raises `StoryChanged`, `DecisionRequested`, `DecisionMade` | P1 |
+| `Scripts/Narrative/DecisionEventSO.cs`, `StoryConfigSO.cs`, `DecisionOption.cs`, `StatDelta.cs`, `PlayerState.cs` | Story data; content in `Data/Story/*.asset` | P1 |
+| `Editor/BootScenePlayModeHelper.cs` | Makes Play start from Boot and continue into the scene being edited | P1 |
 | `Editor/SceneBootstrap.cs` | Editor menu `LastDecision > Create 3D Game Scene` (confirms before overwriting) | Fixed in P0: moved to `Editor/`, bad `optionPrefab` reference removed |
 | `Editor/AutoSceneCreator.cs` | Editor menu `LastDecision > Open Main Scene` (generates it if missing) | Fixed in P0: no longer runs automatically |
-| `Scripts/Gameplay/ThirdPersonController.cs` | Camera-relative CharacterController movement + gravity | Works; legacy Input; no state lock |
-| `Scripts/Gameplay/OrbitCamera.cs` | Right-mouse orbit camera | Works; no collision; legacy Input |
-| `Scripts/Gameplay/InteractionSystem.cs` | Press E → `OverlapSphere` → first `WorldInteractable` | Works; not the nearest target, no prompt, allocates |
-| `Scripts/Gameplay/WorldInteractable.cs` | Decision trigger; visible only when it matches the current event; bobs and rotates | Works; log spam |
-| `Scripts/Gameplay/WorldEventController.cs` | Singleton that refreshes all interactables | Redundant |
-| `Scripts/World/WorldDirector.cs` | Tints renderers after a decision | No effect (empty list); leaks material instances |
-| `Scripts/UI/DecisionUI.cs` | Singleton; decision panel + stats bar; creates EventSystem at runtime | Works; obsolete `enableWordWrapping`; not responsive |
+| `Scripts/Gameplay/ThirdPersonController.cs` | Camera-relative CharacterController movement + gravity | Legacy Input (replaced in P2); input ignored outside `Playing` |
+| `Scripts/Gameplay/OrbitCamera.cs` | Right-mouse orbit camera | No collision, legacy Input (replaced in P2); orbit ignored outside `Playing` |
+| `Scripts/Gameplay/InteractionSystem.cs` | Press E → `OverlapSphere` → first `WorldInteractable` | Not the nearest target, no prompt, allocates (replaced in P3) |
+| `Scripts/Gameplay/WorldInteractable.cs` | Opens its `DecisionEventSO`; visible only while it is the current event; refreshes on `StoryChanged` | Becomes `DecisionTrigger` in P3 |
+| `Scripts/UI/DecisionUI.cs` | Decision panel + stats bar, driven by StoryService events; creates EventSystem at runtime | Not responsive (P5) |
+
+Removed in P1: `GameManager`, `GameDatabase`, `GameTypes`, `SaveSystem`, `WorldEventController`, `WorldDirector`.
 
 Current controls (Editor only): WASD move, right mouse orbit, E interact, mouse click on choices. **There are no touch controls.**
 

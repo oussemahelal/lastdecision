@@ -1,8 +1,7 @@
-using LastDecision.Scripts.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 
-namespace LastDecision.Core
+namespace LastDecision.EditorTools
 {
     /// <summary>
     /// Opens the main game scene on request, generating it first if it does not exist.

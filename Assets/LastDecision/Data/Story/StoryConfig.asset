@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cd20af1baf248c69c4351d45c2d1e8b, type: 3}
+  m_Name: StoryConfig
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Narrative.StoryConfigSO
+  startEvent: {fileID: 11400000, guid: 7a072cac5ada452fbdc272657e53a1ce, type: 2}
+  events:
+  - {fileID: 11400000, guid: 7a072cac5ada452fbdc272657e53a1ce, type: 2}
+  - {fileID: 11400000, guid: 5cb370b90c2047cc8b7919a2ecdfbe55, type: 2}
+  - {fileID: 11400000, guid: 195da42d72364da69131d46b3f21b16c, type: 2}
+  - {fileID: 11400000, guid: 6d593b5e534947a78011543deb04da33, type: 2}
+  startingStats:
+    day: 1
+    money: 1200
+    reputation: 50
+    influence: 20
+    stress: 15
+    energy: 100
+  minimumEnergyOnNewDay: 20

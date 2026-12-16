@@ -1,18 +1,19 @@
-using LastDecision.Core;
 using LastDecision.Gameplay;
-using LastDecision.Scripts.UI;
+using LastDecision.Narrative;
+using LastDecision.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LastDecision.Scripts.Core
+namespace LastDecision.EditorTools
 {
     public static class SceneBootstrap
     {
         public const string ScenesFolder = "Assets/LastDecision/Scenes";
         public const string MainScenePath = ScenesFolder + "/Main.unity";
+        private const string StoryDataFolder = "Assets/LastDecision/Data/Story";
 
         [MenuItem("LastDecision/Create 3D Game Scene")]
         public static void CreateScene()
@@ -37,11 +38,6 @@ namespace LastDecision.Scripts.Core
             RenderSettings.fogColor = new Color(0.08f, 0.09f, 0.12f);
             RenderSettings.fogDensity = 0.012f;
 
-            var database = new GameObject("GameDatabase").AddComponent<GameDatabase>();
-            var gm = new GameObject("GameManager").AddComponent<GameManager>();
-            var world = new GameObject("WorldDirector").AddComponent<WorldDirector>();
-            world.gameObject.AddComponent<WorldEventController>();
-
             CreateEnvironment();
             var player = CreatePlayer();
             CreateCamera(player.transform);
@@ -57,28 +53,28 @@ namespace LastDecision.Scripts.Core
             CreateDecisionObject(
                 "Envelope",
                 "The Envelope",
-                "morning",
+                "Morning",
                 new Vector3(0, 1.5f, 0)
             );
 
             CreateDecisionObject(
                 "Client",
                 "Client",
-                "client",
+                "Client",
                 new Vector3(5, 1f, 2)
             );
 
             CreateDecisionObject(
                 "Stranger",
                 "Stranger",
-                "street",
+                "Street",
                 new Vector3(0, 1.5f, -2)
             );
 
             CreateDecisionObject(
                 "Bed",
                 "Bed",
-                "endday",
+                "EndDay",
                 new Vector3(-5, 1f, 2)
             );
         }
@@ -86,7 +82,7 @@ namespace LastDecision.Scripts.Core
         static GameObject CreateDecisionObject(
             string objectName,
             string label,
-            string eventId,
+            string eventAssetName,
             Vector3 position)
         {
             var obj = CreatePrimitive(
@@ -99,9 +95,14 @@ namespace LastDecision.Scripts.Core
 
             var interactable = obj.AddComponent<WorldInteractable>();
 
+            string eventPath = $"{StoryDataFolder}/{eventAssetName}.asset";
+            var decisionEvent = AssetDatabase.LoadAssetAtPath<DecisionEventSO>(eventPath);
+            if (decisionEvent == null)
+                Debug.LogError($"SceneBootstrap: decision event asset not found at {eventPath}.", obj);
+
             var so = new SerializedObject(interactable);
             so.FindProperty("label").stringValue = label;
-            so.FindProperty("eventId").stringValue = eventId;
+            so.FindProperty("decisionEvent").objectReferenceValue = decisionEvent;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return obj;

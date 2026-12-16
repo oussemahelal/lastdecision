@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f83b935b1c8643bc983ded255f4ba2d4, type: 3}
+  m_Name: Street
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Narrative.DecisionEventSO
+  id: street
+  title: "The Stranger"
+  situation: "On your way home, a stranger recognizes you and asks for help. You have only enough time for one last decision today."
+  location: Street
+  options:
+  - id: help
+    title: "Help"
+    description: "Spend your remaining energy helping someone you don't know."
+    effects:
+      money: 0
+      reputation: 6
+      influence: 4
+      stress: -3
+      energy: -20
+    nextEvent: {fileID: 11400000, guid: 6d593b5e534947a78011543deb04da33, type: 2}
+    advancesDay: 0
+  - id: ignore
+    title: "Keep walking"
+    description: "You need to protect your own future."
+    effects:
+      money: 100
+      reputation: 0
+      influence: 0
+      stress: 3
+      energy: 0
+    nextEvent: {fileID: 11400000, guid: 6d593b5e534947a78011543deb04da33, type: 2}
+    advancesDay: 0
+  - id: question
+    title: "Ask questions first"
+    description: "Find out what is really happening."
+    effects:
+      money: 0
+      reputation: 0
+      influence: 5
+      stress: 2
+      energy: -8
+    nextEvent: {fileID: 11400000, guid: 6d593b5e534947a78011543deb04da33, type: 2}
+    advancesDay: 0

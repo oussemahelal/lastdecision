@@ -1,3 +1,4 @@
+using LastDecision.Core;
 using UnityEngine;
 
 namespace LastDecision.Gameplay
@@ -28,7 +29,7 @@ namespace LastDecision.Gameplay
         private void LateUpdate()
         {
             if (target == null) return;
-            if (Input.GetMouseButton(1))
+            if (GameRoot.IsGameplayActive && Input.GetMouseButton(1))
             {
                 yaw += Input.GetAxis("Mouse X") * sensitivity;
                 pitch -= Input.GetAxis("Mouse Y") * sensitivity;

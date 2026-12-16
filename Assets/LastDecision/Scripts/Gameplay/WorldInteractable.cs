@@ -1,91 +1,98 @@
 using LastDecision.Core;
-using LastDecision.Scripts.Core;
-using LastDecision.Scripts.UI;
+using LastDecision.Narrative;
 using UnityEngine;
 
 namespace LastDecision.Gameplay
 {
+    /// <summary>
+    /// A world object that opens a decision. Visible and interactable only while its event is the current story event.
+    /// </summary>
     public sealed class WorldInteractable : MonoBehaviour
     {
         [SerializeField] private string label = "Decision";
-        [SerializeField] private string eventId = "morning";
+        [SerializeField] private DecisionEventSO decisionEvent;
+        [SerializeField] private float bobAmplitude = 0.04f;
+        [SerializeField] private float bobFrequency = 2f;
+        [SerializeField] private float spinDegreesPerSecond = 20f;
 
-        private float baseY;
         private Renderer objectRenderer;
         private Collider objectCollider;
+        private StoryService story;
+        private float baseY;
+        private bool isAvailable;
+
+        public string Label => label;
 
         private void Awake()
         {
             objectRenderer = GetComponent<Renderer>();
             objectCollider = GetComponent<Collider>();
+            baseY = transform.position.y;
+
+            if (decisionEvent == null)
+                Debug.LogError($"WorldInteractable '{name}' has no decision event assigned.", this);
         }
 
-        private void Start()
+        private void OnEnable()
         {
-            baseY = transform.position.y;
+            if (GameRoot.Instance == null)
+            {
+                Debug.LogError($"WorldInteractable '{name}': GameRoot is missing. Start the game from the Boot scene.", this);
+                return;
+            }
+
+            story = GameRoot.Instance.Story;
+            story.StoryChanged += RefreshAvailability;
             RefreshAvailability();
+        }
+
+        private void OnDisable()
+        {
+            if (story != null)
+                story.StoryChanged -= RefreshAvailability;
+
+            story = null;
         }
 
         private void Update()
         {
-            if (!IsAvailable())
+            if (!isAvailable)
                 return;
 
-            transform.position = new Vector3(
-                transform.position.x,
-                baseY + Mathf.Sin(Time.time * 2f) * 0.04f,
-                transform.position.z
-            );
-
-            transform.Rotate(Vector3.up, 20f * Time.deltaTime);
+            Vector3 position = transform.position;
+            position.y = baseY + Mathf.Sin(Time.time * bobFrequency) * bobAmplitude;
+            transform.position = position;
+            transform.Rotate(Vector3.up, spinDegreesPerSecond * Time.deltaTime);
         }
 
-        private bool IsAvailable()
+        /// <returns>True if the decision was opened.</returns>
+        public bool Interact()
         {
-            return GameManager.Instance != null &&
-                   GameManager.Instance.CurrentEventId == eventId;
+            if (!isAvailable || !GameRoot.IsGameplayActive)
+                return false;
+
+            GameStateMachine state = GameRoot.Instance.State;
+            if (!state.TryTransitionTo(GameState.Interacting))
+                return false;
+
+            if (!story.RequestDecision(decisionEvent))
+            {
+                state.TryTransitionTo(GameState.Playing);
+                return false;
+            }
+
+            return true;
         }
 
-        public void RefreshAvailability()
+        private void RefreshAvailability()
         {
-            bool available = IsAvailable();
-
-            Debug.Log(
-                $"REFRESH → {label} | eventId={eventId} | " +
-                $"current={GameManager.Instance?.CurrentEventId} | " +
-                $"available={available} | renderer={objectRenderer != null} | " +
-                $"collider={objectCollider != null}"
-            );
+            isAvailable = story != null && story.IsCurrent(decisionEvent);
 
             if (objectRenderer != null)
-                objectRenderer.enabled = available;
+                objectRenderer.enabled = isAvailable;
 
             if (objectCollider != null)
-                objectCollider.enabled = available;
-        }
-
-        public void Interact()
-        {
-            if (!IsAvailable())
-                return;
-
-            if (GameDatabase.Instance == null)
-            {
-                Debug.LogError("GameDatabase.Instance is NULL");
-                return;
-            }
-
-            DecisionEvent decision = GameDatabase.Instance.Get(eventId);
-
-            if (decision == null)
-            {
-                Debug.LogError($"Decision event not found: {eventId}");
-                return;
-            }
-
-            Debug.Log($"INTERACTED: {label} → {eventId}");
-
-            DecisionUI.Instance?.ShowEvent(decision);
+                objectCollider.enabled = isAvailable;
         }
     }
 }

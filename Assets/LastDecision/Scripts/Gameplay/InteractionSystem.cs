@@ -1,3 +1,4 @@
+using LastDecision.Core;
 using UnityEngine;
 
 namespace LastDecision.Gameplay
@@ -9,16 +10,15 @@ namespace LastDecision.Gameplay
 
         private void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.E)) return;
+            if (!Input.GetKeyDown(KeyCode.E) || !GameRoot.IsGameplayActive)
+                return;
+
             Collider[] hits = Physics.OverlapSphere(transform.position, radius, interactableMask);
-            foreach (var hit in hits)
+            foreach (Collider hit in hits)
             {
                 var interactable = hit.GetComponentInParent<WorldInteractable>();
-                if (interactable != null)
-                {
-                    interactable.Interact();
+                if (interactable != null && interactable.Interact())
                     return;
-                }
             }
         }
     }

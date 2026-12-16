@@ -150,9 +150,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4fa244ea94748d2598614dce3c0933ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.WorldInteractable
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.WorldInteractable
   label: Stranger
-  eventId: street
+  decisionEvent: {fileID: 11400000, guid: 195da42d72364da69131d46b3f21b16c, type: 2}
 --- !u!23 &7495543
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -989,7 +989,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 901eca189e3815e4c80998162141980b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.InteractionSystem
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.InteractionSystem
   radius: 2.2
   interactableMask:
     serializedVersion: 2
@@ -1005,7 +1005,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 49c7e0f4d6073e7e2b97b756eee02929, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.ThirdPersonController
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.ThirdPersonController
   moveSpeed: 4.5
   rotationSpeed: 12
   gravity: -20
@@ -1535,9 +1535,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4fa244ea94748d2598614dce3c0933ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.WorldInteractable
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.WorldInteractable
   label: The Envelope
-  eventId: morning
+  decisionEvent: {fileID: 11400000, guid: 7a072cac5ada452fbdc272657e53a1ce, type: 2}
 --- !u!23 &631278022
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1662,9 +1662,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4fa244ea94748d2598614dce3c0933ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.WorldInteractable
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.WorldInteractable
   label: Bed
-  eventId: endday
+  decisionEvent: {fileID: 11400000, guid: 6d593b5e534947a78011543deb04da33, type: 2}
 --- !u!23 &631411104
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2013,9 +2013,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4fa244ea94748d2598614dce3c0933ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.WorldInteractable
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.WorldInteractable
   label: Client
-  eventId: client
+  decisionEvent: {fileID: 11400000, guid: 5cb370b90c2047cc8b7919a2ecdfbe55, type: 2}
 --- !u!23 &674580339
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2506,13 +2506,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0042126d97efa48c3ae572be368e1938, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Scripts.UI.DecisionUI
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.UI.DecisionUI
   panel: {fileID: 1295990572}
   titleText: {fileID: 903273392}
   situationText: {fileID: 1653781262}
   locationText: {fileID: 1410121751}
   optionsRoot: {fileID: 977459589}
-  statsText: {fileID: 0}
+  statsText: {fileID: 2130795265}
 --- !u!114 &812117918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3645,50 +3645,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1022081554}
   m_CullTransparentMesh: 1
---- !u!1 &1060344950
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1060344952}
-  - component: {fileID: 1060344951}
-  m_Layer: 0
-  m_Name: GameManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1060344951
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1060344950}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0725a9119e7f6c2e0918660bfb295993, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Scripts.Core.GameManager
---- !u!4 &1060344952
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1060344950}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1079485312
 GameObject:
   m_ObjectHideFlags: 0
@@ -4475,51 +4431,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1299910590
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1299910592}
-  - component: {fileID: 1299910591}
-  m_Layer: 0
-  m_Name: WorldDirector
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1299910591
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1299910590}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b1243c37014b15b69fbe91d9954e384, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.WorldDirector
-  reactiveObjects: []
---- !u!4 &1299910592
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1299910590}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1353422333
 GameObject:
   m_ObjectHideFlags: 0
@@ -4855,50 +4766,6 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -5, y: 0.6, z: 7}
   m_LocalScale: {x: 1.7, y: 1.2, z: 1.1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1508436712
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1508436714}
-  - component: {fileID: 1508436713}
-  m_Layer: 0
-  m_Name: GameDatabase
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1508436713
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1508436712}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66a41f632a81a63a9b05378ccdf948da, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Core.GameDatabase
---- !u!4 &1508436714
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1508436712}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -5783,7 +5650,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3af0bc6585087449caf6769b615d6b14, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LastDecision.Gameplay.OrbitCamera
+  m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Gameplay.OrbitCamera
   target: {fileID: 293236318}
   distance: 7
   height: 3.2
@@ -6049,9 +5916,6 @@ CanvasRenderer:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1508436714}
-  - {fileID: 1060344952}
-  - {fileID: 1299910592}
   - {fileID: 127677488}
   - {fileID: 667468821}
   - {fileID: 1298094489}

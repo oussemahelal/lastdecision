@@ -1,17 +1,15 @@
 using LastDecision.Core;
-using LastDecision.Scripts.Core;
+using LastDecision.Narrative;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-namespace LastDecision.Scripts.UI
+namespace LastDecision.UI
 {
     public sealed class DecisionUI : MonoBehaviour
     {
-        public static DecisionUI Instance { get; private set; }
-
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text situationText;
@@ -19,10 +17,10 @@ namespace LastDecision.Scripts.UI
         [SerializeField] private Transform optionsRoot;
         [SerializeField] private TMP_Text statsText;
 
+        private StoryService story;
+
         private void Awake()
         {
-            Instance = this;
-
             if (EventSystem.current == null)
             {
                 var eventSystem = new GameObject("EventSystem");
@@ -60,21 +58,35 @@ namespace LastDecision.Scripts.UI
             }
         }
 
-        private void Start()
+        private void OnEnable()
         {
-            if (GameManager.Instance != null)
-                GameManager.Instance.StateChanged += RefreshStats;
+            if (GameRoot.Instance == null)
+            {
+                Debug.LogError("DecisionUI: GameRoot is missing. Start the game from the Boot scene.", this);
+                return;
+            }
 
+            story = GameRoot.Instance.Story;
+            story.DecisionRequested += ShowEvent;
+            story.DecisionMade += OnDecisionMade;
+            story.StoryChanged += RefreshStats;
             RefreshStats();
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
-            if (GameManager.Instance != null)
-                GameManager.Instance.StateChanged -= RefreshStats;
+            if (story == null)
+                return;
+
+            story.DecisionRequested -= ShowEvent;
+            story.DecisionMade -= OnDecisionMade;
+            story.StoryChanged -= RefreshStats;
+            story = null;
         }
 
-        public void ShowEvent(DecisionEvent data)
+        private void OnDecisionMade(DecisionOption option) => Hide();
+
+        private void ShowEvent(DecisionEventSO data)
         {
             if (data == null || panel == null)
                 return;
@@ -82,17 +94,17 @@ namespace LastDecision.Scripts.UI
             panel.SetActive(true);
 
             if (titleText != null)
-                titleText.text = data.title;
+                titleText.text = data.Title;
 
             if (situationText != null)
-                situationText.text = data.situation;
+                situationText.text = data.Situation;
 
             if (locationText != null)
-                locationText.text = data.location;
+                locationText.text = data.Location;
 
             ClearOptions();
 
-            foreach (var option in data.options)
+            foreach (DecisionOption option in data.Options)
             {
                 CreateOptionButton(option);
             }
@@ -103,7 +115,7 @@ namespace LastDecision.Scripts.UI
         private void CreateOptionButton(DecisionOption option)
         {
             GameObject buttonObject = new GameObject(
-                "Option_" + option.title,
+                "Option_" + option.Id,
                 typeof(RectTransform),
                 typeof(Image),
                 typeof(Button)
@@ -137,25 +149,13 @@ namespace LastDecision.Scripts.UI
             textRect.offsetMax = new Vector2(-20, -5);
 
             var text = textObject.GetComponent<TextMeshProUGUI>();
-            text.text = option.title;
+            text.text = option.Title;
             text.fontSize = 20;
             text.alignment = TextAlignmentOptions.Center;
             text.color = Color.white;
             text.textWrappingMode = TextWrappingModes.NoWrap;
 
-            button.onClick.AddListener(() =>
-            {
-                Debug.Log("CHOICE CLICKED: " + option.title);
-
-                if (GameManager.Instance != null)
-                {
-                    GameManager.Instance.Choose(option);
-                }
-                else
-                {
-                    Debug.LogError("GameManager.Instance is NULL!");
-                }
-            });
+            button.onClick.AddListener(() => story?.Choose(option));
         }
 
         private void ClearOptions()
@@ -169,7 +169,7 @@ namespace LastDecision.Scripts.UI
             }
         }
 
-        public void Hide()
+        private void Hide()
         {
             if (panel != null)
                 panel.SetActive(false);
@@ -177,10 +177,10 @@ namespace LastDecision.Scripts.UI
 
         private void RefreshStats()
         {
-            if (statsText == null || GameManager.Instance == null)
+            if (statsText == null || story == null)
                 return;
 
-            var p = GameManager.Instance.Player;
+            PlayerState p = story.Player;
 
             statsText.text =
                 $"DAY {p.day}   |   MONEY ${p.money}   |   REP {p.reputation}   |   " +

@@ -63,6 +63,14 @@ P0 Stabilize ─► P1 Foundation ─► P2 Player & Camera ─► P3 Interactio
 - **Risks:** a regression in the decision loop. Mitigation: migrate one system at a time and play through the loop after each step; EditMode tests for StoryService effects and save round-trip.
 - **Acceptance:** Boot → Main loads; the 4-event loop works exactly as before; an existing save file is still loaded; no `FindObjectOfType` / static `Instance` left in gameplay code (except `GameRoot`).
 
+**Status (implemented):** all tasks done. Deviations from the task list above:
+- `LocationContext` moved to P3: nothing needs spawn points until location doors exist.
+- SO event channels moved to P2: their first consumer is the touch interact/pause buttons.
+- `GameState` has only the states in use (`Boot, Loading, Playing, Interacting`). Paused, DayEnd and the rest are added with their features.
+- Added `StoryConfigSO` (start event, event list for save lookup, starting stats, minimum energy on a new day). `StoryState` kept the existing name `PlayerState` so the save format is unchanged.
+- Part of 2.6 done early: movement, orbit and interaction are ignored while a decision is open. There is no cancel button yet (P3), so an open decision must be answered.
+- Bug fixed: the stats bar was never connected to `DecisionUI` in `Main.unity`, so it never updated.
+
 ---
 
 ## P2: 3D player and camera
