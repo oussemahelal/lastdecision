@@ -121,9 +121,12 @@ namespace LastDecision.EditorTools
             return go;
         }
 
+        private static readonly Vector3 GroundSize = new(30f, 1f, 24f);
+
         static void CreateEnvironment()
         {
-            CreatePrimitive("Ground", PrimitiveType.Cube, new Vector3(0,-0.5f,0), new Vector3(30,1,24), new Color(.16f,.19f,.22f));
+            CreatePrimitive("Ground", PrimitiveType.Cube, new Vector3(0,-0.5f,0), GroundSize, new Color(.16f,.19f,.22f));
+            CreateWorldBounds();
             CreatePrimitive("Office", PrimitiveType.Cube, new Vector3(0,2,4), new Vector3(16,5,.6f), new Color(.23f,.25f,.28f));
             CreatePrimitive("LeftWall", PrimitiveType.Cube, new Vector3(-8,2,0), new Vector3(.6f,5,8), new Color(.20f,.22f,.25f));
             CreatePrimitive("RightWall", PrimitiveType.Cube, new Vector3(8,2,0), new Vector3(.6f,5,8), new Color(.20f,.22f,.25f));
@@ -194,12 +197,46 @@ namespace LastDecision.EditorTools
             go.transform.position = player.position + new Vector3(0,4,-7);
         }
 
+        /// <summary>Invisible walls along the ground's edges so the player cannot walk off the world.</summary>
+        internal static GameObject CreateWorldBounds()
+        {
+            const float wallHeight = 6f;
+            const float wallThickness = 1f;
+            float halfX = GroundSize.x * 0.5f;
+            float halfZ = GroundSize.z * 0.5f;
+
+            var root = new GameObject("WorldBounds");
+            CreateBoundsWall(root.transform, "East", new Vector3(halfX + wallThickness * 0.5f, wallHeight * 0.5f, 0f), new Vector3(wallThickness, wallHeight, GroundSize.z + wallThickness * 2f));
+            CreateBoundsWall(root.transform, "West", new Vector3(-halfX - wallThickness * 0.5f, wallHeight * 0.5f, 0f), new Vector3(wallThickness, wallHeight, GroundSize.z + wallThickness * 2f));
+            CreateBoundsWall(root.transform, "North", new Vector3(0f, wallHeight * 0.5f, halfZ + wallThickness * 0.5f), new Vector3(GroundSize.x, wallHeight, wallThickness));
+            CreateBoundsWall(root.transform, "South", new Vector3(0f, wallHeight * 0.5f, -halfZ - wallThickness * 0.5f), new Vector3(GroundSize.x, wallHeight, wallThickness));
+            return root;
+        }
+
+        static void CreateBoundsWall(Transform parent, string name, Vector3 center, Vector3 size)
+        {
+            var wall = new GameObject(name);
+            wall.transform.SetParent(parent, false);
+            wall.transform.localPosition = center;
+            wall.isStatic = true;
+            wall.AddComponent<BoxCollider>().size = size;
+        }
+
+        /// <summary>Scale UI with the screen so layouts keep their proportions on every phone and tablet.</summary>
+        internal static void ConfigureCanvasScaler(CanvasScaler scaler)
+        {
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+        }
+
         static void CreateUI()
         {
             var canvasGo = new GameObject("Canvas");
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasGo.AddComponent<CanvasScaler>();
+            ConfigureCanvasScaler(canvasGo.AddComponent<CanvasScaler>());
             canvasGo.AddComponent<GraphicRaycaster>();
 
             var stats = MakeText(canvasGo.transform, "Stats", "DAY 1 | MONEY $1200 | REP 50 | INFL 20 | STRESS 15 | ENERGY 100", 22, new Vector2(.5f,1), new Vector2(0,-35), new Vector2(1000,50));

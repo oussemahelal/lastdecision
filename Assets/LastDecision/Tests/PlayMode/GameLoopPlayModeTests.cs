@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.IO;
 using LastDecision.Core;
@@ -20,44 +19,18 @@ namespace LastDecision.Tests.PlayMode
     /// </summary>
     public sealed class GameLoopPlayModeTests
     {
-        private const string BootScenePath = "Assets/LastDecision/Scenes/Boot.unity";
-        private const string MainScenePath = "Assets/LastDecision/Scenes/Main.unity";
-        private const float TimeoutSeconds = 15f;
-
-        private string savePath;
-        private string backupPath;
-
         [SetUp]
-        public void SetUp()
-        {
-            // Never touch the developer's real progress: park any existing save and restore it afterwards.
-            savePath = Path.Combine(Application.persistentDataPath, SaveService.FileName);
-            backupPath = savePath + ".playmodetest";
-            if (File.Exists(backupPath))
-                File.Delete(backupPath);
-            if (File.Exists(savePath))
-                File.Move(savePath, backupPath);
-        }
+        public void SetUp() => PlayModeTestSupport.ParkSave();
 
         [UnityTearDown]
-        public IEnumerator TearDown()
-        {
-            if (GameRoot.Instance != null)
-                Object.Destroy(GameRoot.Instance.gameObject);
-            yield return null;
-
-            if (File.Exists(savePath))
-                File.Delete(savePath);
-            if (File.Exists(backupPath))
-                File.Move(backupPath, savePath);
-        }
+        public IEnumerator TearDown() => PlayModeTestSupport.ShutdownAndRestoreSave();
 
         [UnityTest]
         public IEnumerator Boot_LoadsMainWithoutMissingScripts()
         {
-            yield return BootGame();
+            yield return PlayModeTestSupport.BootGame();
 
-            Assert.AreEqual(MainScenePath, SceneManager.GetActiveScene().path);
+            Assert.AreEqual(PlayModeTestSupport.MainScenePath, SceneManager.GetActiveScene().path);
             Assert.AreEqual(GameState.Playing, GameRoot.Instance.State.Current);
             AssertNoMissingScripts(SceneManager.GetActiveScene());
             AssertNoMissingScripts(GameRoot.Instance.gameObject.scene);
@@ -66,7 +39,7 @@ namespace LastDecision.Tests.PlayMode
         [UnityTest]
         public IEnumerator FullDay_UpdatesStatsAdvancesDayAndRestoresAfterRestart()
         {
-            yield return BootGame();
+            yield return PlayModeTestSupport.BootGame();
             GameRoot.Instance.ResetGame();
             yield return null;
 
@@ -92,12 +65,12 @@ namespace LastDecision.Tests.PlayMode
             StringAssert.Contains("DAY 2", stats);
             StringAssert.Contains("MONEY $1700", stats);
 
-            Assert.IsTrue(File.Exists(savePath), "Decisions should write the save file.");
+            Assert.IsTrue(File.Exists(PlayModeTestSupport.SavePath), "Decisions should write the save file.");
 
             // Restart: tear down the persistent root and boot again from disk.
             Object.Destroy(GameRoot.Instance.gameObject);
             yield return null;
-            yield return BootGame();
+            yield return PlayModeTestSupport.BootGame();
 
             var restored = GameRoot.Instance.Story.Player;
             Assert.AreEqual(2, restored.day);
@@ -109,7 +82,7 @@ namespace LastDecision.Tests.PlayMode
         [UnityTest]
         public IEnumerator OpenDecision_BlocksASecondInteraction()
         {
-            yield return BootGame();
+            yield return PlayModeTestSupport.BootGame();
             GameRoot.Instance.ResetGame();
             yield return null;
 
@@ -121,22 +94,6 @@ namespace LastDecision.Tests.PlayMode
 
             yield return ClickFirstOption();
             Assert.AreEqual(GameState.Playing, GameRoot.Instance.State.Current);
-        }
-
-        private static IEnumerator BootGame()
-        {
-            // Start from a clean slate: an existing root would make the freshly loaded Boot copy destroy itself.
-            if (GameRoot.Instance != null)
-            {
-                Object.Destroy(GameRoot.Instance.gameObject);
-                yield return null;
-            }
-
-            SceneManager.LoadScene(BootScenePath, LoadSceneMode.Single);
-            yield return WaitFor(() => GameRoot.Instance != null
-                                       && GameRoot.Instance.State.Current == GameState.Playing
-                                       && SceneManager.GetActiveScene().path == MainScenePath,
-                "Boot -> Main");
         }
 
         private static IEnumerator MakeFirstChoice()
@@ -204,22 +161,5 @@ namespace LastDecision.Tests.PlayMode
             }
         }
 
-        private static string DescribeGameState()
-        {
-            GameRoot root = GameRoot.Instance;
-            string rootState = root == null ? "GameRoot: none" : $"GameRoot state: {root.State?.Current.ToString() ?? "not initialized"}";
-            return $"{rootState}; active scene: '{SceneManager.GetActiveScene().path}'; loaded scenes: {SceneManager.sceneCount}.";
-        }
-
-        private static IEnumerator WaitFor(Func<bool> condition, string description)
-        {
-            float deadline = Time.realtimeSinceStartup + TimeoutSeconds;
-            while (!condition())
-            {
-                if (Time.realtimeSinceStartup > deadline)
-                    Assert.Fail($"Timed out waiting for {description}. {DescribeGameState()}");
-                yield return null;
-            }
-        }
     }
 }

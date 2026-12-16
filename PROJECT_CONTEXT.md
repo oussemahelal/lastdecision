@@ -77,10 +77,10 @@ _Updated after P1. Scenes: `Boot.unity` (build index 0, holds `GameRoot`) → `M
 | `Editor/SceneBootstrap.cs` | Editor menu `LastDecision > Create 3D Game Scene` (confirms before overwriting) | Fixed in P0: moved to `Editor/`, bad `optionPrefab` reference removed |
 | `Editor/AutoSceneCreator.cs` | Editor menu `LastDecision > Open Main Scene` (generates it if missing) | Fixed in P0: no longer runs automatically |
 | `Scripts/Gameplay/ThirdPersonController.cs` | Camera-relative CharacterController movement + gravity | Legacy Input (replaced in P2); input ignored outside `Playing` |
-| `Scripts/Gameplay/OrbitCamera.cs` | Right-mouse orbit camera | No collision, legacy Input (replaced in P2); orbit ignored outside `Playing` |
+| `Scripts/Gameplay/OrbitCamera.cs` | Right-mouse orbit camera with sphere-cast wall collision and frame-rate-independent smoothing | Legacy Input (replaced in P2); orbit ignored outside `Playing` |
 | `Scripts/Gameplay/InteractionSystem.cs` | Press E → `OverlapSphere` → first `WorldInteractable` | Not the nearest target, no prompt, allocates (replaced in P3) |
 | `Scripts/Gameplay/WorldInteractable.cs` | Opens its `DecisionEventSO`; visible only while it is the current event; refreshes on `StoryChanged` | Becomes `DecisionTrigger` in P3 |
-| `Scripts/UI/DecisionUI.cs` | Decision panel + stats bar, driven by StoryService events; creates EventSystem at runtime | Not responsive (P5) |
+| `Scripts/UI/DecisionUI.cs` | Decision panel + stats bar, driven by StoryService events; creates EventSystem at runtime | Canvas scales with screen (1920×1080 reference); no safe area yet (P5) |
 
 Removed in P1: `GameManager`, `GameDatabase`, `GameTypes`, `SaveSystem`, `WorldEventController`, `WorldDirector`.
 

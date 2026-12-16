@@ -74,6 +74,13 @@ P0 Stabilize ─► P1 Foundation ─► P2 Player & Camera ─► P3 Interactio
 **Verification (Unity 6000.5.6f1, batch mode):** 18/18 EditMode and 3/3 PlayMode tests pass, with no compiler warnings in project code and no missing scripts. The PlayMode tests run the shipped scenes: Boot → Main, a full day of decisions with stats-bar updates and the day-2 rollover, save and restore after a restart, and blocking a second interaction while a decision is open. Pressing Play while editing `Main.unity` was checked to start in Boot and reach Main.
 Run them with: `Unity -batchmode -projectPath . -runTests -testPlatform EditMode` (or `PlayMode`).
 
+**Bug fixes after P1** (each covered by a PlayMode test that failed before the fix):
+- The camera clipped through walls. `OrbitCamera` now sphere-casts from the player and stays in front of obstacles. Smoothing is now exponential, so it feels the same at any frame rate.
+- The player could walk off the ground and fall forever. Invisible `WorldBounds` colliders now line the ground's edges.
+- The UI used Constant Pixel Size. The canvas now scales with screen size (1920×1080 reference, match 0.5).
+- Removed the unused inactive `OptionButton` template from `Main.unity`.
+`SceneBootstrap` generates all of the above, so a regenerated scene matches.
+
 ---
 
 ## P2: 3D player and camera
