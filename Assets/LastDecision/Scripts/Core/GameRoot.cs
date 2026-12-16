@@ -24,6 +24,8 @@ namespace LastDecision.Core
 
         public static GameRoot Instance { get; private set; }
 
+        private string bootScenePath;
+
         public GameStateMachine State { get; private set; }
         public SceneLoader Scenes { get; private set; }
         public SaveService Saves { get; private set; }
@@ -51,6 +53,8 @@ namespace LastDecision.Core
             }
 
             Instance = this;
+            // Record before DontDestroyOnLoad: afterwards gameObject.scene is the DontDestroyOnLoad scene (empty path).
+            bootScenePath = gameObject.scene.path;
             DontDestroyOnLoad(gameObject);
 
             State = new GameStateMachine();
@@ -121,7 +125,7 @@ namespace LastDecision.Core
 #if UNITY_EDITOR
             // Pressing Play in any scene starts in Boot (see BootScenePlayModeHelper); continue into the scene being edited.
             string editedScene = UnityEditor.SessionState.GetString(EditorStartSceneKey, string.Empty);
-            if (!string.IsNullOrEmpty(editedScene) && editedScene != gameObject.scene.path)
+            if (!string.IsNullOrEmpty(editedScene) && editedScene != bootScenePath)
             {
                 if (SceneUtility.GetBuildIndexByScenePath(editedScene) >= 0)
                     return editedScene;

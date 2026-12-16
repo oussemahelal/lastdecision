@@ -71,6 +71,9 @@ P0 Stabilize ─► P1 Foundation ─► P2 Player & Camera ─► P3 Interactio
 - Part of 2.6 done early: movement, orbit and interaction are ignored while a decision is open. There is no cancel button yet (P3), so an open decision must be answered.
 - Bug fixed: the stats bar was never connected to `DecisionUI` in `Main.unity`, so it never updated.
 
+**Verification (Unity 6000.5.6f1, batch mode):** 18/18 EditMode and 3/3 PlayMode tests pass, with no compiler warnings in project code and no missing scripts. The PlayMode tests run the shipped scenes: Boot → Main, a full day of decisions with stats-bar updates and the day-2 rollover, save and restore after a restart, and blocking a second interaction while a decision is open. Pressing Play while editing `Main.unity` was checked to start in Boot and reach Main.
+Run them with: `Unity -batchmode -projectPath . -runTests -testPlatform EditMode` (or `PlayMode`).
+
 ---
 
 ## P2: 3D player and camera

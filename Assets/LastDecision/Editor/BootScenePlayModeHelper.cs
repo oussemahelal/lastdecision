@@ -9,17 +9,17 @@ namespace LastDecision.EditorTools
     /// <summary>
     /// Pressing Play in any scene starts from the Boot scene, so GameRoot and its services always exist.
     /// GameRoot then loads the scene that was open in the editor (see GameRoot.EditorStartSceneKey).
+    /// Stays out of the way of the Test Runner, whose PlayMode runs start from its own InitTestScene.
     /// </summary>
     [InitializeOnLoad]
     internal static class BootScenePlayModeHelper
     {
         private const string BootScenePath = "Assets/LastDecision/Scenes/Boot.unity";
+        private const string TestRunnerSceneMarker = "InitTestScene";
 
         static BootScenePlayModeHelper()
         {
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-            // The asset database is not guaranteed to be ready inside the static constructor.
-            EditorApplication.delayCall += AssignBootScene;
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange change)
@@ -27,16 +27,19 @@ namespace LastDecision.EditorTools
             if (change != PlayModeStateChange.ExitingEditMode)
                 return;
 
-            SessionState.SetString(GameRoot.EditorStartSceneKey, SceneManager.GetActiveScene().path);
-            AssignBootScene();
-        }
+            string activeScenePath = SceneManager.GetActiveScene().path;
+            if (activeScenePath.Contains(TestRunnerSceneMarker))
+            {
+                EditorSceneManager.playModeStartScene = null;
+                SessionState.EraseString(GameRoot.EditorStartSceneKey);
+                return;
+            }
 
-        private static void AssignBootScene()
-        {
             var bootScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(BootScenePath);
             if (bootScene == null)
                 Debug.LogError($"BootScenePlayModeHelper: Boot scene not found at {BootScenePath}; services will be missing in play mode.");
 
+            SessionState.SetString(GameRoot.EditorStartSceneKey, activeScenePath);
             EditorSceneManager.playModeStartScene = bootScene;
         }
     }
