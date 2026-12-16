@@ -164,6 +164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: LastDecision.Runtime::LastDecision.Core.GameRoot
   storyConfig: {fileID: 11400000, guid: c7a6038748874798a3c3b5b8ccc58424, type: 2}
+  inputActions: {fileID: -944628639613478452, guid: 24e2330310a1e857cae76c91c495c5c2, type: 3}
   firstScenePath: Assets/LastDecision/Scenes/Main.unity
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

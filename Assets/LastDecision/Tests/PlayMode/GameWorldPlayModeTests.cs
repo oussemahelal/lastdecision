@@ -1,5 +1,6 @@
 using System.Collections;
 using NUnit.Framework;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -10,8 +11,6 @@ namespace LastDecision.Tests.PlayMode
     /// <summary>World, camera and UI-layout checks against the shipped Main scene.</summary>
     public sealed class GameWorldPlayModeTests
     {
-        private const float CameraPivotHeight = 1.2f;
-
         [SetUp]
         public void SetUp() => PlayModeTestSupport.ParkSave();
 
@@ -29,7 +28,9 @@ namespace LastDecision.Tests.PlayMode
             PlayModeTestSupport.Teleport(player, new Vector3(0f, 0.1f, 5.2f));
             yield return PlayModeTestSupport.WaitSeconds(1.5f);
 
-            Vector3 pivot = player.transform.position + Vector3.up * CameraPivotHeight;
+            var followCamera = Object.FindAnyObjectByType<CinemachineCamera>();
+            Assert.IsNotNull(followCamera, "The player rig should contain a Cinemachine camera.");
+            Vector3 pivot = followCamera.Target.TrackingTarget.position;
             Vector3 cameraPosition = Camera.main.transform.position;
             bool blocked = Physics.Linecast(pivot, cameraPosition, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore);
             Assert.IsFalse(blocked, $"Camera at {cameraPosition} is behind '{(blocked ? hit.collider.name : "")}' and cannot see the player.");

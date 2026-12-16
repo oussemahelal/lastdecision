@@ -178,8 +178,8 @@ Namespaces follow the folders: `LastDecision.Core`, `LastDecision.Player`, `Last
 | `GameManager` | `StoryService` + `GameStateMachine` |
 | `GameDatabase` | `DecisionEventSO` / `DialogueSO` assets |
 | `SaveSystem` | `SaveService` (reads the v1 file) |
-| `ThirdPersonController` | `PlayerInputController` + `PlayerMovementController` |
-| `OrbitCamera` | Cinemachine rig |
+| `ThirdPersonController` | `PlayerInputController` + `PlayerMovementController` (done in P2) |
+| `OrbitCamera` | Cinemachine rig + `CameraLookController` (done in P2) |
 | `InteractionSystem` / `WorldInteractable` | `PlayerInteractionController` / `DecisionTrigger` (+ other `IInteractable`s) |
 | `WorldEventController` / `WorldDirector` | `WorldStateBinder` |
 | `DecisionUI` | `DecisionView` + `HudView` |

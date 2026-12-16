@@ -5,6 +5,9 @@
         "LastDecision.Runtime",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "Unity.Cinemachine",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

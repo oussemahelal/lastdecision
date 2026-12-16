@@ -16,7 +16,7 @@ Status values: **Accepted** (approved plan), **Proposed** (needs explicit approv
 **Complexity:** Low.
 
 ## TD-02 Camera: Cinemachine 3.x
-**Status:** Proposed (adds the package `com.unity.cinemachine`; install the version the Package Manager lists as compatible with Unity 6000.5)
+**Status:** Accepted and implemented in P2 (`com.unity.cinemachine` 3.1.8). Look input goes through `CameraLookController` instead of `CinemachineInputAxisController`, so touch-zone drags and mouse drags share one sensitivity model (degrees per screen height).
 **Context:** The game needs a third-person orbit camera driven by touch drag, wall collision (the prototype camera clips through walls), and smooth blends to dialogue close-ups.
 **Decision:** One `CinemachineCamera` with `OrbitalFollow` + `RotationComposer` + `Deoccluder` for gameplay, plus per-NPC or per-object dialogue cameras activated by priority. Look input comes from the Input System action via `CinemachineInputAxisController`, scaled by the sensitivity setting.
 **Alternatives:**
@@ -34,6 +34,7 @@ Status values: **Accepted** (approved plan), **Proposed** (needs explicit approv
 - `UI` map: navigation/submit/cancel (Android back = cancel).
 Touch: `OnScreenStick` (left zone) and `OnScreenButton` (interact, pause) from the Input System package. A custom `TouchLookZone` (right half of the screen) uses `EnhancedTouch` and tracks its own finger id, so the stick and look work at the same time. `GameStateMachine` enables only the map for the current state. After the migration, switch Active Input Handling to "Input System Package" only.
 **Alternatives:** Keep legacy Input + a hand-rolled touch joystick: no action maps, multi-touch is fragile, and the API is on a deprecation path.
+**As implemented (P2):** asset `Input/LastDecisionControls.inputactions` with the `Gameplay` map only (Pause and the `UI` map arrive with the pause menu and back button in P5). `InputService` owns a runtime copy of the asset and enables the map only in `Playing`; `GameStateMachine` does not know about input. `TouchLookZone` is a non-drawing UI `Graphic` that tracks its pointer id through the EventSystem rather than `EnhancedTouch`, so UI elements on top of it take their own touches automatically. Interact is polled with `WasPressedThisFrame()` because changing game state inside an action callback disables the map mid-processing. Active Input Handling is Input System only.
 **Performance:** Event-driven, so no allocations during gameplay when actions are read via `ReadValue<T>()`.
 **Complexity:** Medium.
 
@@ -117,7 +118,7 @@ Touch: `OnScreenStick` (left zone) and `OnScreenButton` (interact, pause) from t
 | com.unity.modules.physicscore2d, vectorgraphics | Remove | 2D-only, unused |
 | com.unity.collab-proxy | Remove if git is used | Avoid two version control systems |
 | TextMesh Pro "Examples & Extras" folder | Remove | Clutter |
-| com.unity.cinemachine | Add | See TD-02 |
+| com.unity.cinemachine | Added in P2 (3.1.8) | See TD-02 |
 
 ## TD-14 Version control
 **Status:** Proposed (first action of P0)

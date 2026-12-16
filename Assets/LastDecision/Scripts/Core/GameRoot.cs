@@ -1,6 +1,8 @@
 using System;
+using LastDecision.Controls;
 using LastDecision.Narrative;
 using UnityEngine;
+using UnityEngine.InputSystem;
 #if UNITY_EDITOR
 using UnityEngine.SceneManagement;
 #endif
@@ -19,6 +21,8 @@ namespace LastDecision.Core
         public const string EditorStartSceneKey = "LastDecision.EditorStartScene";
 
         [SerializeField] private StoryConfigSO storyConfig;
+        [SerializeField, Tooltip("Input actions with a 'Gameplay' map (Move, Look, Sprint, Interact).")]
+        private InputActionAsset inputActions;
         [SerializeField, Tooltip("Scene loaded after Boot. Must be in Build Settings.")]
         private string firstScenePath = "Assets/LastDecision/Scenes/Main.unity";
 
@@ -30,6 +34,7 @@ namespace LastDecision.Core
         public SceneLoader Scenes { get; private set; }
         public SaveService Saves { get; private set; }
         public StoryService Story { get; private set; }
+        public InputService Input { get; private set; }
 
         /// <summary>True when the player is free to move, look and interact.</summary>
         public static bool IsGameplayActive => Instance != null && Instance.State.Current == GameState.Playing;
@@ -45,9 +50,9 @@ namespace LastDecision.Core
                 return;
             }
 
-            if (storyConfig == null)
+            if (storyConfig == null || inputActions == null)
             {
-                Debug.LogError("GameRoot: Story Config is not assigned.", this);
+                Debug.LogError("GameRoot: Story Config and Input Actions must be assigned.", this);
                 enabled = false;
                 return;
             }
@@ -61,6 +66,7 @@ namespace LastDecision.Core
             Scenes = new SceneLoader(State);
             Saves = new SaveService(Application.persistentDataPath);
             Story = new StoryService(storyConfig);
+            Input = new InputService(inputActions, State);
 
             if (Saves.TryLoad(out SaveData saveData))
                 Story.Restore(saveData);
@@ -86,6 +92,7 @@ namespace LastDecision.Core
                 return;
 
             Story.DecisionMade -= OnDecisionMade;
+            Input.Dispose();
             Instance = null;
         }
 

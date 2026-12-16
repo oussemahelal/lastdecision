@@ -101,6 +101,52 @@ Run them with: `Unity -batchmode -projectPath . -runTests -testPlatform EditMode
 - **Risks:** finger conflicts between stick, look and UI; slow camera feel on small screens. Mitigation: dedicated screen zones, a check for touches that start over UI, and early device testing.
 - **Acceptance:** on a real Android device you can move and look at the same time with two fingers; the camera never goes through walls; no movement while a panel is open; keyboard, mouse and gamepad still work in the Editor; 60 FPS on the reference mid-range device in the test scene.
 
+**Status (implemented, 2026-12-17):** tasks 2.1–2.7 done; 2.8 partly. Cinemachine 3.1.8 installed.
+- **Input:** `Input/LastDecisionControls.inputactions`, with a `Gameplay` map: Move (WASD, arrows, gamepad left stick), Look (mouse delta while the right button is held), Sprint (Shift, left-stick press) and Interact (E, gamepad south).
+  - `InputService` (created by `GameRoot`) works on its own copy of the asset and enables the map only in `Playing`.
+  - Active Input Handling is now Input System only.
+- **Player:** `PlayerInputController` (input) → `PlayerMovementController` (CharacterController: camera-relative walk and run, acceleration, smooth turning, gravity, slope limit 45°, step offset 0.3 m), tuned in `Data/Config/PlayerMovementConfig.asset`.
+- **Camera:** `CinemachineCamera` with OrbitalFollow (sphere, world-space binding), RotationComposer and Deoccluder (pulls the camera in front of walls; ignores the Player and Interactable layers).
+  - `CameraLookController` turns touch drags and mouse drags into orbit angles. Sensitivity is in degrees per screen height, so it feels the same at any resolution.
+  - Settings are in `Data/Config/CameraConfig.asset`.
+- **Touch HUD:**
+  - `OnScreenStick` at bottom left (knob 190 px, range 120 px at 1080p).
+  - A USE `OnScreenButton` at bottom right (230 px).
+  - A full-screen `TouchLookZone` underneath that follows only the finger that started on it and draws nothing.
+  - `GameplayHud` hides the controls outside `Playing`, which also releases held fingers.
+- **Prefab:** `Prefabs/PlayerRig.prefab` (player, brain camera, follow camera, HUD), built by `LastDecision > Rebuild Player Rig Prefab`.
+  - `SceneBootstrap` places it, and `Main.unity` was migrated to it.
+  - `OrbitCamera` and `ThirdPersonController` were removed.
+- **Layers:** `Player` (8) and `Interactable` (9).
+  - `InteractionSystem` now searches only the Interactable layer, without allocating, and picks the nearest available target.
+
+Deviations:
+- Pause button deferred to P5, together with the pause menu it opens.
+- `PlayerAnimationController` deferred to P6, when there is a rigged character.
+- No touch run; touch speed scales with how far the stick is pushed.
+- The `UI` action map stays the module's default actions until P5 (Android back button).
+- SO event channels were not needed: the HUD drives the Input System directly through its virtual gamepad.
+- Look uses the custom `CameraLookController` rather than `CinemachineInputAxisController`, so touch-zone and mouse input share one sensitivity model.
+- No `NPC` / `CameraIgnore` layers yet (P3, with NPCs).
+
+Bugs found and fixed while verifying:
+- **CharacterController movement was lost at high frame rates.** The default `minMoveDistance` (0.001 m) silently dropped the small steps of accelerating movement above about 300 fps. It is now set to 0.
+- **The USE button corrupted the Input System's event processing.** It opened a decision from inside the action callback, which disabled the action map while the Input System was still iterating it. Interact is now polled in `Update`.
+- **Shared action asset kept stale device bindings.** Enabling actions on the shared asset left resolved device bindings behind; `InputService` now uses its own copy.
+
+**Verification (Unity 6000.5.6f1, batch mode):** 18/18 EditMode and 16/16 PlayMode tests pass, with no compiler warnings in project code and no errors or exceptions in the test log. The 9 new PlayMode tests in `PlayerControlsPlayModeTests` drive the shipped scenes with simulated keyboard, mouse and touchscreen devices (`InputTestFixture`):
+- W walks away from the camera without sideways drift and turns the player; Shift+W covers clearly more ground.
+- The player comes to rest and stays grounded after release.
+- Mouse look works only while the right button is held, and pitch stays clamped.
+- The touch stick moves the player and lifting the finger stops it.
+- A drag on the look zone turns the camera.
+- Two fingers move and look at the same time.
+- USE opens the decision next to the envelope, hides the touch controls, and brings them back after choosing.
+- While a decision is open, keys and mouse neither move the player nor turn the camera, and a second E is ignored.
+- E with nothing in reach does nothing.
+- The existing wall test now checks the Cinemachine camera against the Office wall.
+Not yet verified on a physical Android device, including the 60 FPS target; that is part of P7 device testing.
+
 ---
 
 ## P3: Interaction and NPCs

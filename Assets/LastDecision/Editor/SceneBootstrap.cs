@@ -39,8 +39,9 @@ namespace LastDecision.EditorTools
             RenderSettings.fogDensity = 0.012f;
 
             CreateEnvironment();
-            var player = CreatePlayer();
-            CreateCamera(player.transform);
+            GameObject player = CreatePlayerRig();
+            if (player == null)
+                return;
             CreateUI();
 
             EditorSceneManager.SaveScene(scene, MainScenePath);
@@ -93,6 +94,7 @@ namespace LastDecision.EditorTools
                 new Color(.9f, .65f, .15f)
             );
 
+            obj.layer = LayerMask.NameToLayer(PlayerRigBuilder.InteractableLayerName);
             var interactable = obj.AddComponent<WorldInteractable>();
 
             string eventPath = $"{StoryDataFolder}/{eventAssetName}.asset";
@@ -164,37 +166,21 @@ namespace LastDecision.EditorTools
             );
         }
 
-        static GameObject CreatePlayer()
-        {
-            var player = new GameObject("Player");
-            player.tag = "Player";
-            player.transform.position = new Vector3(0,0.1f,-5);
-            var cc = player.AddComponent<CharacterController>();
-            cc.height = 1.8f; cc.radius = .35f; cc.center = new Vector3(0,.9f,0);
-            var visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "PlayerVisual";
-            visual.transform.SetParent(player.transform);
-            visual.transform.localPosition = new Vector3(0,.9f,0);
-            visual.transform.localScale = new Vector3(.7f,.9f,.7f);
-            Object.DestroyImmediate(visual.GetComponent<Collider>());
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            mat.color = new Color(.18f,.45f,.75f);
-            visual.GetComponent<Renderer>().sharedMaterial = mat;
-            player.AddComponent<ThirdPersonController>();
-            player.AddComponent<InteractionSystem>();
-            return player;
-        }
+        internal static readonly Vector3 PlayerSpawnPosition = new(0f, 0.1f, -5f);
 
-        static void CreateCamera(Transform player)
+        /// <summary>Places the PlayerRig prefab (player, Cinemachine camera, touch HUD) at the spawn point.</summary>
+        /// <returns>The player object inside the rig, or null if the prefab could not be built.</returns>
+        internal static GameObject CreatePlayerRig()
         {
-            var go = new GameObject("Main Camera");
-            go.tag = "MainCamera";
-            var cam = go.AddComponent<Camera>();
-            cam.fieldOfView = 62;
-            go.AddComponent<AudioListener>();
-            var orbit = go.AddComponent<OrbitCamera>();
-            orbit.SetTarget(player);
-            go.transform.position = player.position + new Vector3(0,4,-7);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerRigBuilder.PrefabPath);
+            if (prefab == null)
+                prefab = PlayerRigBuilder.Build();
+            if (prefab == null)
+                return null;
+
+            var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            rig.transform.position = PlayerSpawnPosition;
+            return rig.transform.Find("Player").gameObject;
         }
 
         /// <summary>Invisible walls along the ground's edges so the player cannot walk off the world.</summary>
@@ -240,6 +226,7 @@ namespace LastDecision.EditorTools
             canvasGo.AddComponent<GraphicRaycaster>();
 
             var stats = MakeText(canvasGo.transform, "Stats", "DAY 1 | MONEY $1200 | REP 50 | INFL 20 | STRESS 15 | ENERGY 100", 22, new Vector2(.5f,1), new Vector2(0,-35), new Vector2(1000,50));
+            stats.raycastTarget = false; // Must not block camera drags on the touch HUD underneath.
             var panel = new GameObject("DecisionPanel");
             panel.transform.SetParent(canvasGo.transform, false);
             var image = panel.AddComponent<Image>(); image.color = new Color(.035f,.04f,.055f,.96f);

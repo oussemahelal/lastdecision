@@ -22,6 +22,7 @@ namespace LastDecision.Gameplay
         private bool isAvailable;
 
         public string Label => label;
+        public bool IsAvailable => isAvailable;
 
         private void Awake()
         {
